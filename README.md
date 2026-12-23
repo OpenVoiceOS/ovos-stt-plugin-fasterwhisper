@@ -1,57 +1,85 @@
-## Description
+# FasterWhisper STT plugin
 
-This plugin adds [Faster Whisper](https://github.com/SYSTRAN/faster-whisper) speech recognition to OpenVoiceOS. Faster Whisper is a fast inference engine for [OpenAI's Whisper](https://github.com/openai/whisper) automatic speech recognition models.
+<!-- agent-hint
+covers: what the plugin does, install, configuration keys, one Python example
+source: ovos_stt_plugin_fasterwhisper/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-The plugin also provides a language detection transformer for `ovos-dinkum-listener`.
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin changes speech into text with [Faster Whisper](https://github.com/SYSTRAN/faster-whisper), a fast engine for [OpenAI Whisper](https://github.com/openai/whisper) models. The model runs on your machine. The same package has an audio transformer that detects the spoken language.
 
 ## Install
 
 ```bash
-pip install ovos-stt-plugin-fasterwhisper
+uv pip install ovos-stt-plugin-fasterwhisper
 ```
 
-## Models
-
-The plugin supports these Whisper model names: `tiny.en`, `tiny`, `base.en`, `base`, `small.en`, `small`, `medium.en`, `medium`, `large-v1`, `large-v2`, `large-v3`, `large`, `distil-large-v2`, `distil-medium.en`, `distil-small.en`, `distil-large-v3`.
-
-You can also pass a full path to a local model, or a Hugging Face repo ID, for example `projecte-aina/faster-whisper-large-v3-ca-3catparla`.
-
-To use a model that is not already in Faster Whisper format, [convert it](https://github.com/SYSTRAN/faster-whisper?tab=readme-ov-file#model-conversion), or pick a [compatible model on Hugging Face](https://huggingface.co/models?pipeline_tag=automatic-speech-recognition&sort=modified&search=faster-whisper).
+Install it in the Python environment that runs your listener or STT server, then restart that service. For a model name or a repo ID, the first load downloads the model from Hugging Face. That load needs internet access.
 
 ## Configuration
 
-This example configures the `large-v3` model to run on GPU:
+Set the plugin in `mycroft.conf`:
 
 ```json
+{
   "stt": {
     "module": "ovos-stt-plugin-fasterwhisper",
-    "ovos-stt-plugin-fasterwhisper": {
-        "model": "large-v3",
-        "use_cuda": true,
-        "compute_type": "float16",
-        "beam_size": 5,
-        "cpu_threads": 4
-    }
+    "ovos-stt-plugin-fasterwhisper": {}
   }
+}
 ```
 
-This example uses Faster Whisper for language detection. It works only with `ovos-dinkum-listener`.
+Put the keys in the `ovos-stt-plugin-fasterwhisper` block:
 
-```json
-  "listener": {
-    "audio_transformers": {
-        "ovos-audio-transformer-plugin-fasterwhisper": {
-            "model": "small"
-        }
-    }
-  }
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `model` | `"large-v3-turbo"` | Model name, Hugging Face repo ID or local folder. See [Models](docs/models.md). |
+| `use_cuda` | `false` | `true` runs the model on an NVIDIA GPU. |
+| `compute_type` | `"int8"` | Number format that the engine uses for the model. |
+| `cpu_threads` | `4` | Number of CPU threads for the model. |
+| `beam_size` | `5` | Beam size of the decoder. |
+| `vad_filter` | `false` | `true` removes the parts without speech before the transcription. |
+
+The `lang` key gives the language of the audio when the caller gives none. Its default is the top-level `lang` of `mycroft.conf`. See [Languages](docs/languages.md).
+
+## Example
+
+This script reads a WAV file and prints the transcription:
+
+```python
+from ovos_plugin_manager.utils.audio import AudioFile
+from ovos_stt_plugin_fasterwhisper import FasterWhisperSTT
+
+stt = FasterWhisperSTT(config={"model": "small"})
+with AudioFile("jfk.wav") as source:
+    audio = source.read()
+
+print(stt.execute(audio, language="en"))
 ```
 
-## Related projects
+The file [`jfk.wav`](jfk.wav) is in this repository.
 
-- [OpenVoiceOS/ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager) — the plugin manager that loads STT and audio transformer plugins.
-- [OpenVoiceOS/ovos-dinkum-listener](https://github.com/OpenVoiceOS/ovos-dinkum-listener) — the listener service that runs audio transformer plugins such as the language detector in this repository.
+The plugin transcribes a complete recording. It does not transcribe a stream. It does not change the sample rate, so give it 16000 Hz mono audio.
+
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [Models](docs/models.md) | Which `model` values work, where the files go, GPU and CPU settings |
+| [Languages](docs/languages.md) | How the plugin chooses the language, and which codes to give |
+| [Language detection](docs/language-detection.md) | The audio transformer that detects the spoken language |
+| [Python use](docs/python.md) | The classes, their methods and the entry points |
+| [OpenVoiceOS technical manual](https://openvoiceos.github.io/beta-technical-manual/stt-plugins-reference/) | This plugin next to the other STT plugins |
+
+## Credits
+
+- [Faster Whisper](https://github.com/SYSTRAN/faster-whisper) by SYSTRAN runs the models.
+- [Whisper](https://github.com/openai/whisper) by OpenAI is the speech recognition model.
+- [ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager) loads the plugin.
+- [ovos-dinkum-listener](https://github.com/OpenVoiceOS/ovos-dinkum-listener) is the OpenVoiceOS listener that runs STT plugins and audio transformers.
 
 ## License
 
-Apache-2.0
+Apache-2.0. See [LICENSE](LICENSE).
