@@ -18,7 +18,9 @@ The plugin uses the first value that exists:
 2. The `lang` key of the plugin block, or of the `stt` section.
 3. The top-level `lang` of `mycroft.conf`.
 
-ovos-dinkum-listener gives a language with each request. When the value is `auto`, the plugin detects the language from the audio.
+ovos-dinkum-listener gives a language with each request, so it does not use the `lang` key of the plugin block. It gives the top-level `lang`, or the language that the [language detection](language-detection.md) transformer finds. After the listener reloads the STT plugin for a configuration change, a `lang` key in the `stt` section replaces the top-level `lang`. To detect the language of each command with this listener, use the transformer.
+
+The `lang` key applies to a program that calls the plugin without a `language` argument. When the value is `auto`, the plugin detects the language from the audio.
 
 The plugin keeps only the first part of the tag. For example, `pt-PT` and `pt-BR` both become `pt`. With a multilingual model, Faster Whisper raises an error for a code that it does not know.
 

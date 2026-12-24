@@ -42,7 +42,7 @@ Put the keys in the `ovos-stt-plugin-fasterwhisper` block:
 | `beam_size` | `5` | Beam size of the decoder. |
 | `vad_filter` | `false` | `true` removes the parts without speech before the transcription. |
 
-The `lang` key gives the language of the audio when the caller gives none. Its default is the top-level `lang` of `mycroft.conf`. See [Languages](docs/languages.md).
+The `lang` key gives the language of the audio when the caller gives none. Its default is the top-level `lang` of `mycroft.conf`. ovos-dinkum-listener always gives a language, so set the top-level `lang` for it. See [Languages](docs/languages.md).
 
 ## Example
 

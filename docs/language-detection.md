@@ -12,10 +12,10 @@ The audio transformer `ovos-audio-transformer-plugin-fasterwhisper` detects the 
 
 ## Configuration
 
-The top-level `audio_transformers` section needs ovos-dinkum-listener 0.8.2a2 or later. These releases are prereleases, so install the listener with this command:
+The top-level `audio_transformers` section needs ovos-dinkum-listener 0.8.2a2 or later. These releases are prereleases. Install the listener and the plugin in one command, so that uv selects an ovos-plugin-manager that both accept:
 
 ```bash
-uv pip install --prerelease=allow "ovos-dinkum-listener>=0.8.2a2"
+uv pip install --prerelease=allow "ovos-dinkum-listener>=0.8.2a2" ovos-stt-plugin-fasterwhisper
 ```
 
 For the stable release 0.5.0, see [Stable listener release](#stable-listener-release).
