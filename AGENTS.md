@@ -19,6 +19,7 @@ This package is an OpenVoiceOS STT plugin that runs Whisper models with Faster W
 ```bash
 uv venv
 uv pip install --python .venv/bin/python -e '.[test]'
+uv pip install --python .venv/bin/python pytest-cov ruff
 ```
 
 ## Test and lint
@@ -29,7 +30,7 @@ Run the commands from the repository root, because the tests open `jfk.wav` by a
 | :--- | :--- |
 | `.venv/bin/pytest test/` | `build-tests.yml` |
 | `.venv/bin/pytest --cov=ovos_stt_plugin_fasterwhisper test/` | `coverage.yml` |
-| `ruff check . --exclude _gh_automations` | `lint.yml` |
+| `.venv/bin/ruff check . --exclude _gh_automations` | `lint.yml` |
 
 `python3 docs/check_examples.py` compares the documentation tables with the source. No workflow runs it, so run it after a change to a default, a language, a method or an entry point.
 

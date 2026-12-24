@@ -12,6 +12,14 @@ The audio transformer `ovos-audio-transformer-plugin-fasterwhisper` detects the 
 
 ## Configuration
 
+The top-level `audio_transformers` section needs ovos-dinkum-listener 0.8.2a2 or later. These releases are prereleases, so install the listener with this command:
+
+```bash
+uv pip install --prerelease=allow "ovos-dinkum-listener>=0.8.2a2"
+```
+
+For the stable release 0.5.0, see [Stable listener release](#stable-listener-release).
+
 Add the transformer to the `audio_transformers` section of `mycroft.conf`, and list your other languages in `secondary_langs`:
 
 ```json
@@ -52,11 +60,22 @@ The transformer compares the audio with all the languages of the plugin. It read
 
 ovos-dinkum-listener uses `stt_lang` only when the language is the top-level `lang` or one of `secondary_langs`. In other cases it uses `lang`.
 
-## Older listener releases
+## Stable listener release
 
-ovos-dinkum-listener 0.8.2a2 and later releases read the top-level `audio_transformers` section.
+ovos-dinkum-listener 0.5.0 reads `listener.audio_transformers`, not the top-level section:
 
-Earlier releases, which include 0.5.0, read `listener.audio_transformers` instead. They give the transformer no keys, so it always uses the `small` model.
+```json
+{
+  "secondary_langs": ["pt-PT"],
+  "listener": {
+    "audio_transformers": {
+      "ovos-audio-transformer-plugin-fasterwhisper": {}
+    }
+  }
+}
+```
+
+It gives the transformer no keys, so the transformer always uses the `small` model on the CPU. Releases before 0.8.2a2 do the same.
 
 ---
 [← Prev](languages.md) · [Home](index.md) · [Next →](python.md)

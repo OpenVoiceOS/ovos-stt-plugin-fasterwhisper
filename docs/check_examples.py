@@ -1,5 +1,6 @@
 """Compare the tables of README.md and docs/ with the source. Standard library only."""
 import ast
+import json
 import re
 import sys
 import tomllib
@@ -14,7 +15,8 @@ errors = []
 
 
 def check(label, documented, actual):
-    print(f"{label}: compared {len(actual)} item(s)")
+    count = 1 if isinstance(actual, str) else len(actual)
+    print(f"{label}: compared {count} item(s)")
     if documented != actual:
         errors.append(f"{label}\n  documented: {documented}\n  source:     {actual}")
 
@@ -97,13 +99,25 @@ check("languages.md leader languages",
        for tag in LEADERS])
 
 rows = table("docs/languages.md", "| Language |")
-check("languages.md codes to watch",
+check("languages.md codes to watch (fixed list)",
       [(row[0], row[1], row[2]) for row in rows],
-      [("Hebrew", "he", "iw"), ("Norwegian Bokmål", "no", "nb"), ("Javanese", "jw", "jv")])
+      [("Hebrew", "he", "iw"), ("Norwegian Bokmål", "no", "nb")])
 # the prose under that table depends on these members of LANGUAGES
 check("LANGUAGES members behind that text",
-      {code: code in languages for code in ("iw", "he", "yue", "no", "nb", "jw", "jv")},
-      {"iw": True, "he": False, "yue": False, "no": True, "nb": False, "jw": True, "jv": False})
+      {code: code in languages for code in ("iw", "he", "yue", "no", "nb", "jw", "jv", "tl", "fil")},
+      {"iw": True, "he": False, "yue": False, "no": True, "nb": False, "jw": True, "jv": False,
+       "tl": True, "fil": False})
+
+models = (ROOT / "docs/models.md").read_text(encoding="utf-8")
+index = (ROOT / "docs/index.md").read_text(encoding="utf-8")
+block = json.loads(re.search(r"```json\n(.*?)```", models, re.S).group(1))["stt"]["ovos-stt-plugin-fasterwhisper"]
+check("models.md configuration keys", {key: key in defaults for key in block}, {key: True for key in block})
+check("models.md default model", re.search(r"STT plugin uses `([^`]+)`", models).group(1),
+      defaults["model"].strip('"'))
+check("models.md default compute type", re.search(r"with the `([^`]+)` compute type", models).group(1),
+      defaults["compute_type"].strip('"'))
+check("index.md default model", re.search(r"default model is `([^`]+)`", index).group(1),
+      defaults["model"].strip('"'))
 
 for error in errors:
     print(f"FAIL {error}")

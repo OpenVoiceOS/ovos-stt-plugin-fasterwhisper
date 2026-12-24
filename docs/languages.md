@@ -51,9 +51,12 @@ python3 -c "from ovos_stt_plugin_fasterwhisper import FasterWhisperSTT as S; pri
 | :--- | :--- | :--- |
 | Hebrew | `he` | `iw` |
 | Norwegian Bokmål | `no` | `nb` |
-| Javanese | `jw` | `jv` |
 
-The list of the plugin holds `iw` for Hebrew, but Faster Whisper knows only `he`. The list does not hold `yue` (Cantonese). Thus automatic detection over the full list never gives Hebrew or Cantonese.
+The list of the plugin holds `iw` for Hebrew, but Faster Whisper knows only `he`. The list does not hold `yue` (Cantonese). Thus automatic detection over the full list never gives Hebrew or Cantonese. In Python code, you can give `valid_langs` with `he` or `yue` to [`detect_language`](python.md). For `yue`, the model must also know Cantonese.
+
+Faster Whisper knows Javanese as `jw`. A `lang` key with the value `jw` does not work: ovos-plugin-manager changes it to `jv`, and Faster Whisper does not know `jv`. With ovos-plugin-manager 2.2.0 and ovos-utils 0.8.5, a `lang` key with the value `tl` (Tagalog) becomes `fil` and fails in the same way.
+
+In Python code, give `jw` or `tl` as the `language` argument of `execute`. When `secondary_langs` holds `jw` or `tl`, the [language detection](language-detection.md) transformer can also give that code to the plugin.
 
 ---
 [← Prev](models.md) · [Home](index.md) · [Next →](language-detection.md)
