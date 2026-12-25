@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1a7](https://github.com/OpenVoiceOS/ovos-stt-plugin-fasterwhisper/tree/0.4.1a7) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-fasterwhisper/compare/0.4.1a6...0.4.1a7)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#52](https://github.com/OpenVoiceOS/ovos-stt-plugin-fasterwhisper/pull/52) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.4.1a6](https://github.com/OpenVoiceOS/ovos-stt-plugin-fasterwhisper/tree/0.4.1a6) (2026-08-01)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-fasterwhisper/compare/0.4.1a5...0.4.1a6)
